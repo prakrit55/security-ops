@@ -1,0 +1,33 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - http-route.yaml
+  - healthcheck-policy.yaml
+
+helmCharts:
+  - name: vault
+    repo: https://helm.releases.hashicorp.com
+    version: 0.34.0
+    releaseName: vault
+    namespace: vault
+    valuesInline:
+      server:
+        image:
+          tag: "1.19.0"
+        dev:
+          enabled: false
+        dataStorage:
+          enabled: true
+          size: 1Gi
+        config: |
+          ui = true
+          listener "tcp" {
+            tls_disable = 1
+            address = "[::]:8200"
+            cluster_address = "[::]:8201"
+          }
+          storage "raft" {
+            path = "/vault/data"
+          }

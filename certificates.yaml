@@ -1,0 +1,20 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: vault-selfsigned-issuer
+  namespace: vault
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: vault-selfsigned-cert
+  namespace: vault
+spec:
+  dnsNames:
+    - vault.prakriti.website
+  secretName: vault-tls-secret
+  issuerRef:
+    name: vault-selfsigned-issuer
+    kind: Issuer

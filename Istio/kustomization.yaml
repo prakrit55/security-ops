@@ -1,0 +1,102 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - ecommerce.yaml
+  # - workloads/workloads.yaml
+  - monitoring-routes.yaml
+
+helmCharts:
+  # Istio Core Components
+  - name: base
+    repo: https://istio-release.storage.googleapis.com/charts
+    version: 1.25.2
+    releaseName: istio-base
+    namespace: istio-system
+  - name: istiod
+    repo: https://istio-release.storage.googleapis.com/charts
+    version: 1.25.2
+    releaseName: istiod
+    namespace: istio-system
+  - name: gateway
+    repo: https://istio-release.storage.googleapis.com/charts
+    version: 1.25.2
+    releaseName: istio-ingress
+    namespace: istio-system
+
+  # Monitoring & Observability Stack
+  - name: prometheus
+    repo: https://prometheus-community.github.io/helm-charts
+    version: 25.27.0
+    releaseName: prometheus
+    namespace: monitoring
+    valuesInline:
+      alertmanager:
+        enabled: false
+      prometheus-pushgateway:
+        enabled: false
+      server:
+        persistentVolume:
+          enabled: false
+
+  - name: tempo
+    repo: https://grafana.github.io/helm-charts
+    version: 1.10.1
+    releaseName: tempo
+    namespace: monitoring
+    valuesInline:
+      tempo:
+        reportingEnabled: false
+      persistence:
+        enabled: false
+
+  - name: grafana
+    repo: https://grafana.github.io/helm-charts
+    version: 8.5.1
+    releaseName: grafana
+    namespace: monitoring
+    valuesInline:
+      adminPassword: admin
+      persistence:
+        enabled: false
+      datasources:
+        datasources.yaml:
+          apiVersion: 1
+          datasources:
+            - name: Prometheus
+              type: prometheus
+              access: proxy
+              url: http://prometheus-server.monitoring.svc.cluster.local
+              isDefault: true
+            - name: Tempo
+              type: tempo
+              access: proxy
+              url: http://tempo.monitoring.svc.cluster.local:3100
+
+  - name: kiali-server
+    repo: https://kiali.org/helm-charts
+    version: 1.89.0
+    releaseName: kiali
+    namespace: monitoring
+    valuesInline:
+      server:
+        web_root: "/"
+      istio_namespace: "istio-system"
+      external_services:
+        istio:
+          root_namespace: "istio-system"
+          ingress_service_name: "istio-ingress"
+          egress_service_name: ""
+        prometheus:
+          url: http://prometheus-server.monitoring.svc.cluster.local
+        grafana:
+          enabled: true
+          url: "http://grafana.prakriti.website"
+          in_cluster_url: "http://grafana.monitoring.svc.cluster.local"
+        tracing:
+          enabled: true
+          provider: tempo
+          in_cluster_url: "http://tempo.monitoring.svc.cluster.local:3100"
+          url: "http://grafana.prakriti.website"
+          use_grpc: false

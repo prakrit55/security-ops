@@ -1,0 +1,262 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ecommerce-ui
+  namespace: ecommerce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ecommerce-ui
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: ecommerce-ui
+        version: v1
+    spec:
+      containers:
+      - name: ecommerce-ui
+        image: rslim087/ecommerce-ui:latest
+        ports:
+        - containerPort: 4000
+        env:
+        - name: REACT_APP_PROFILE_API_HOST
+          value: "http://profile-management"
+        - name: REACT_APP_PRODUCT_API_HOST
+          value: "http://product-catalog"
+        - name: REACT_APP_INVENTORY_API_HOST
+          value: "http://product-inventory"
+        - name: REACT_APP_ORDER_API_HOST
+          value: "http://order-management"
+        - name: REACT_APP_SHIPPING_API_HOST
+          value: "http://shipping-and-handling"
+        - name: REACT_APP_CONTACT_API_HOST
+          value: "http://contact-support-team"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ecommerce-ui
+  namespace: ecommerce
+spec:
+  ports:
+  - port: 4000
+    name: http
+  selector:
+    app: ecommerce-ui
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-management
+  namespace: ecommerce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-management
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: order-management
+        version: v1
+    spec:
+      containers:
+      - name: order-management
+        image: rslim087/order-management:1.0.0
+        ports:
+        - containerPort: 9090
+        env:
+        - name: PRODUCT_INVENTORY_API_HOST
+          value: "http://product-inventory"
+        - name: PRODUCT_CATALOG_API_HOST
+          value: "http://product-catalog"
+        - name: SHIPPING_HANDLING_API_HOST
+          value: "http://shipping-and-handling"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-management
+  namespace: ecommerce
+spec:
+  ports:
+  - port: 9090
+    name: http
+  selector:
+    app: order-management
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-catalog
+  namespace: ecommerce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: product-catalog
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: product-catalog
+        version: v1
+    spec:
+      containers:
+      - name: product-catalog
+        image: rslim087/product-catalog:1.0.0
+        ports:
+        - containerPort: 3001
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: product-catalog
+  namespace: ecommerce
+spec:
+  ports:
+  - port: 3001
+    name: http
+  selector:
+    app: product-catalog
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-inventory
+  namespace: ecommerce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: product-inventory
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: product-inventory
+        version: v1
+    spec:
+      containers:
+      - name: product-inventory
+        image: rslim087/product-inventory:1.0.0
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: product-inventory
+  namespace: ecommerce
+spec:
+  ports:
+  - port: 3002
+    name: http
+  selector:
+    app: product-inventory
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: profile-management
+  namespace: ecommerce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: profile-management
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: profile-management
+        version: v1
+    spec:
+      containers:
+      - name: profile-management
+        image: rslim087/profile-management:1.0.0
+        ports:
+        - containerPort: 3003
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: profile-management
+  namespace: ecommerce
+spec:
+  ports:
+  - port: 3003
+    name: http
+  selector:
+    app: profile-management
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shipping-and-handling
+  namespace: ecommerce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shipping-and-handling
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: shipping-and-handling
+        version: v1
+    spec:
+      containers:
+      - name: shipping-and-handling
+        image: rslim087/shipping-and-handling:1.0.0
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shipping-and-handling
+  namespace: ecommerce
+spec:
+  ports:
+  - port: 8080
+    name: http
+  selector:
+    app: shipping-and-handling
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: contact-support-team
+  namespace: ecommerce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: contact-support-team
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: contact-support-team
+        version: v1
+    spec:
+      containers:
+      - name: contact-support-team
+        image: rslim087/contact-support-team:1.0.0
+        ports:
+        - containerPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: contact-support-team
+  namespace: ecommerce
+spec:
+  ports:
+  - port: 8000
+    name: http
+  selector:
+    app: contact-support-team
